@@ -1,0 +1,121 @@
+"use client";
+
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import toast from "react-hot-toast";
+import { apiFetch } from "@/lib/api";
+
+const AuthContext = createContext(null);
+
+export function useAuth() {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error("useAuth must be used inside AuthProvider");
+  return ctx;
+}
+
+export default function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [wishlistIds, setWishlistIds] = useState([]);
+
+  const loadWishlist = useCallback(async (currentUser) => {
+    if (!currentUser || currentUser.role !== "patient") {
+      setWishlistIds([]);
+      return;
+    }
+    try {
+      const res = await apiFetch("/api/wishlist");
+      setWishlistIds((res.data || []).map((item) => item.doctorId));
+    } catch {
+      setWishlistIds([]);
+    }
+  }, []);
+
+  const refreshUser = useCallback(async () => {
+    try {
+      const res = await apiFetch("/api/auth/me");
+      setUser(res.user);
+      loadWishlist(res.user);
+      return res.user;
+    } catch {
+      setUser(null);
+      setWishlistIds([]);
+      return null;
+    } finally {
+      setLoading(false);
+    }
+  }, [loadWishlist]);
+
+  useEffect(() => {
+    refreshUser();
+  }, [refreshUser]);
+
+  const login = async (email, password) => {
+    const res = await apiFetch("/api/auth/login", { body: { email, password } });
+    setUser(res.user);
+    loadWishlist(res.user);
+    return res.user;
+  };
+
+  const register = async (payload) => {
+    const res = await apiFetch("/api/auth/register", { body: payload });
+    setUser(res.user);
+    loadWishlist(res.user);
+    return res.user;
+  };
+
+  const logout = async () => {
+    try {
+      await apiFetch("/api/auth/logout", { method: "POST" });
+    } catch {
+      // Even if the server call fails, clear local state.
+    }
+    setUser(null);
+    setWishlistIds([]);
+    toast.success("Logged out successfully. Take care!");
+  };
+
+  const toggleWishlist = async (doctor) => {
+    if (!user) {
+      toast.error("Please log in as a patient to save specialists.");
+      return false;
+    }
+    if (user.role !== "patient") {
+      toast.error("Only patients can save specialists to a wishlist.");
+      return false;
+    }
+    const saved = wishlistIds.includes(doctor._id);
+    try {
+      if (saved) {
+        await apiFetch(`/api/wishlist/${doctor._id}`, { method: "DELETE" });
+        setWishlistIds((ids) => ids.filter((id) => id !== doctor._id));
+        toast.success(`${doctor.name} removed from your saved specialists.`);
+      } else {
+        await apiFetch("/api/wishlist", { body: { doctorId: doctor._id } });
+        setWishlistIds((ids) => [...ids, doctor._id]);
+        toast.success(`${doctor.name} saved to your wishlist.`);
+      }
+      return true;
+    } catch (err) {
+      toast.error(err.message);
+      return false;
+    }
+  };
+
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        setUser,
+        loading,
+        login,
+        register,
+        logout,
+        refreshUser,
+        wishlistIds,
+        toggleWishlist,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
