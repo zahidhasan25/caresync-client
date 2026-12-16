@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { ArrowRight, Bot, LoaderCircle, Send, ShieldAlert, Sparkles, UserRound } from "lucide-react";
 import { apiFetch, taka } from "@/lib/api";
-import { SectionHeading } from "@/components/ui";
+import { SafeImage, SectionHeading } from "@/components/ui";
 
 const SUGGESTIONS = [
   "I have chest pain and shortness of breath",
@@ -120,8 +120,7 @@ export default function AiAssistantPage() {
                         className="flex items-center gap-3 rounded-2xl border border-base-300 bg-base-100 p-3 shadow-sm"
                       >
                         {doctor.image ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={doctor.image} alt={doctor.name} className="h-11 w-11 rounded-xl object-cover" />
+                          <SafeImage src={doctor.image} alt={doctor.name} className="h-11 w-11 shrink-0 rounded-xl object-cover" />
                         ) : (
                           <span className="grid h-11 w-11 place-items-center rounded-xl bg-teal-500/10 font-extrabold text-teal-700">
                             {doctor.name.replace(/^Dr\.?\s+/i, "")[0]}

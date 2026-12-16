@@ -36,7 +36,10 @@ export default function AuthProvider({ children }) {
       setUser(res.user);
       loadWishlist(res.user);
       return res.user;
-    } catch {
+    } catch (err) {
+      // Stale/expired/suspended token: drop it so it cannot shadow a
+      // fresh login later.
+      if (err.status === 401 || err.status === 403) clearToken();
       setUser(null);
       setWishlistIds([]);
       return null;

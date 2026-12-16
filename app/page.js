@@ -25,7 +25,7 @@ import {
   Video,
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
-import { CardSkeleton, DoctorCard, EmptyState, SectionHeading } from "@/components/ui";
+import { CardSkeleton, DoctorCard, EmptyState, SafeImage, SectionHeading } from "@/components/ui";
 
 const DEPT_ICONS = {
   Cardiology: HeartPulse,
@@ -152,11 +152,10 @@ function Hero() {
           <div className="animate-floaty rounded-[2rem] bg-white/10 p-6 ring-1 ring-white/25 backdrop-blur">
             <div className="rounded-3xl bg-white p-6 text-slate-800 shadow-2xl">
               <div className="flex items-center gap-4">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <SafeImage
                   src="https://i.pravatar.cc/300?img=12"
-                  alt=""
-                  className="h-16 w-16 rounded-2xl object-cover"
+                  alt="Dr. Ariful Islam"
+                  className="h-16 w-16 shrink-0 rounded-2xl object-cover"
                 />
                 <div>
                   <p className="font-extrabold">Dr. Ariful Islam</p>

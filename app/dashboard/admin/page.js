@@ -20,14 +20,13 @@ import {
 import { apiFetch, formatDateTime, initials, taka } from "@/lib/api";
 import { useAuth } from "@/components/AuthProvider";
 import DashboardShell from "@/components/DashboardShell";
-import { BarChart, EmptyState, RequireRole, RoleBadge, StatCard, StatusBadge } from "@/components/ui";
+import { BarChart, EmptyState, RequireRole, RoleBadge, SafeImage, StatCard, StatusBadge } from "@/components/ui";
 
 function DoctorRow({ doctor, busy, onAction }) {
   return (
     <article className="flex flex-wrap items-center gap-4 rounded-3xl border border-base-300 bg-base-100 p-4 shadow-sm sm:px-5">
       {doctor.image ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={doctor.image} alt={doctor.name} className="h-14 w-14 rounded-2xl object-cover" />
+        <SafeImage src={doctor.image} alt={doctor.name} className="h-14 w-14 shrink-0 rounded-2xl object-cover" />
       ) : (
         <span className="grid h-14 w-14 place-items-center rounded-2xl bg-teal-500/10 font-extrabold text-teal-700">
           {initials(doctor.name)}

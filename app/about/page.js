@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Eye, HeartHandshake, Hospital, ShieldCheck, Target } from "lucide-react";
-import { SectionHeading } from "@/components/ui";
+import { SafeImage, SectionHeading } from "@/components/ui";
 
 export const metadata = { title: "About Us" };
 
@@ -79,8 +79,7 @@ export default function AboutPage() {
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {TEAM.map((member) => (
             <article key={member.name} className="card-hover rounded-3xl border border-base-300 bg-base-100 p-6 text-center shadow-sm">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={member.image} alt={member.name} className="mx-auto h-24 w-24 rounded-3xl object-cover" />
+              <SafeImage src={member.image} alt={member.name} className="mx-auto h-24 w-24 rounded-3xl object-cover" />
               <h3 className="mt-4 font-extrabold">{member.name}</h3>
               <p className="text-sm font-semibold text-teal-700 dark:text-teal-400">{member.role}</p>
               <p className="mt-2 text-sm leading-relaxed text-base-content/70">{member.bio}</p>

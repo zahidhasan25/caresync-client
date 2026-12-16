@@ -167,7 +167,7 @@ function PatientContent() {
                   </p>
                 )}
                 <div className="mt-4 flex flex-wrap gap-2">
-                  {appointment.paymentStatus !== "Paid" && appointment.status === "Pending" && (
+                  {appointment.paymentStatus !== "Paid" && ["Pending", "Confirmed"].includes(appointment.status) && (
                     <button
                       type="button"
                       onClick={() => payNow(appointment)}

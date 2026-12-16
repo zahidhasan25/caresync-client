@@ -49,14 +49,16 @@ export default function Footer() {
           </p>
           <div className="mt-5 flex gap-2">
             {[
-              { label: "Facebook", icon: <FacebookLogo /> },
-              { label: "X (Twitter)", icon: <XLogo /> },
-              { label: "Instagram", icon: <InstagramLogo /> },
-              { label: "LinkedIn", icon: <LinkedinLogo /> },
+              { label: "Facebook", href: "https://www.facebook.com", icon: <FacebookLogo /> },
+              { label: "X (Twitter)", href: "https://x.com", icon: <XLogo /> },
+              { label: "Instagram", href: "https://www.instagram.com", icon: <InstagramLogo /> },
+              { label: "LinkedIn", href: "https://www.linkedin.com", icon: <LinkedinLogo /> },
             ].map((social) => (
               <a
                 key={social.label}
-                href="#"
+                href={social.href}
+                target="_blank"
+                rel="noreferrer"
                 aria-label={social.label}
                 className="grid h-9 w-9 place-items-center rounded-xl bg-white/10 transition hover:bg-teal-500 hover:text-white"
               >

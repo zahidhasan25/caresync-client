@@ -60,6 +60,22 @@ html {
 body {
   font-family: ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
+  /* Overflow lesson from the previous assignment: nothing may push the
+     page sideways on mobile (grids, tables, long emails/names). */
+  overflow-x: clip;
+}
+
+img {
+  max-width: 100%;
+}
+
+.grid > * {
+  min-width: 0;
+}
+
+td,
+th {
+  overflow-wrap: anywhere;
 }
 
 .page-shell {

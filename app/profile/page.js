@@ -37,10 +37,11 @@ function ProfileContent() {
       image: user.image || "",
     }));
     if (user.role === "operator") {
-      // Load the public doctor profile fields for editing.
-      apiFetch("/api/doctors?limit=50")
+      // Load my own doctor profile (works while pending approval too;
+      // the public doctors list only contains approved doctors).
+      apiFetch("/api/users/me")
         .then((res) => {
-          const mine = (res.data || []).find((d) => d.userId === user._id);
+          const mine = res.doctor;
           if (mine) {
             setForm((f) => ({
               ...f,

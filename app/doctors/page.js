@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronLeft, ChevronRight, RotateCcw, Search, SlidersHorizontal, UserRoundSearch } from "lucide-react";
 import { apiFetch, DEPARTMENTS, LOCATIONS } from "@/lib/api";
@@ -30,7 +30,9 @@ function DoctorsContent() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const requestSeq = useRef(0);
   const load = useCallback(async () => {
+    const seq = ++requestSeq.current;
     setLoading(true);
     setError("");
     const params = new URLSearchParams({ page: String(page), limit: "9" });
@@ -39,12 +41,14 @@ function DoctorsContent() {
     });
     try {
       const res = await apiFetch(`/api/doctors?${params}`);
+      if (seq !== requestSeq.current) return; // a newer search superseded this one
       setResult(res);
     } catch (err) {
+      if (seq !== requestSeq.current) return;
       setError(err.message);
       setResult({ data: [], total: 0, totalPages: 1 });
     } finally {
-      setLoading(false);
+      if (seq === requestSeq.current) setLoading(false);
     }
   }, [filters, page]);
 

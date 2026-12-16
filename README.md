@@ -30,7 +30,8 @@ earnings, while admins verify doctors and monitor platform analytics.
   symptom notes, double-booking-safe booking flow
 - **Authentication:** email/password with role selection (Patient / Doctor),
   password validation (min 6 chars, upper + lowercase), Continue with Google,
-  JWT cookie session that persists on private-route reload
+  JWT session (httpOnly cookie + Bearer-token fallback for browsers that
+  block cross-site/third-party cookies) that persists on private-route reload
 - **AI Health Assistant:** chat triage that recommends a department and
   suggests bookable specialists, with a safety disclaimer
 - **Payments:** SSLCommerz sandbox checkout (clearly-labelled demo checkout

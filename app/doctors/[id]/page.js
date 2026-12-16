@@ -19,7 +19,7 @@ import {
 import { apiFetch, formatDate, formatTime, initials, taka } from "@/lib/api";
 import { useAuth } from "@/components/AuthProvider";
 import { useCheckout } from "@/components/Checkout";
-import { EmptyState } from "@/components/ui";
+import { EmptyState, SafeImage } from "@/components/ui";
 
 export default function DoctorDetailsPage() {
   const { id } = useParams();
@@ -44,8 +44,9 @@ export default function DoctorDetailsPage() {
           apiFetch(`/api/slots/doctor/${id}`),
         ]);
         setDoctor(doctorRes.data);
+        const today = new Date().toLocaleDateString("en-CA");
         const upcoming = (slotsRes.data || []).filter(
-          (slot) => slot.status !== "booked"
+          (slot) => slot.status !== "booked" && slot.date >= today
         );
         setSlots(upcoming);
         if (upcoming.length) setSelectedDate(upcoming[0].date);
@@ -87,6 +88,13 @@ export default function DoctorDetailsPage() {
       await startPayment(res.data);
     } catch (err) {
       toast.error(err.message);
+      // The slot may have just been taken: refresh availability.
+      try {
+        const slotsRes = await apiFetch(`/api/slots/doctor/${id}`);
+        const today = new Date().toLocaleDateString("en-CA");
+        setSlots((slotsRes.data || []).filter((slot) => slot.status !== "booked" && slot.date >= today));
+        setSelectedSlot(null);
+      } catch { /* keep current list */ }
     } finally {
       setBooking(false);
     }
@@ -120,8 +128,7 @@ export default function DoctorDetailsPage() {
           <section className="rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm sm:p-8">
             <div className="flex flex-col gap-5 sm:flex-row">
               {doctor.image ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={doctor.image} alt={doctor.name} className="h-28 w-28 rounded-3xl object-cover" />
+                <SafeImage src={doctor.image} alt={doctor.name} className="h-28 w-28 shrink-0 rounded-3xl object-cover" />
               ) : (
                 <span className="grid h-28 w-28 place-items-center rounded-3xl bg-teal-500/10 text-3xl font-extrabold text-teal-700">
                   {initials(doctor.name)}

@@ -247,7 +247,9 @@ function SlotsTab({ slots, reload }) {
 }
 
 const NEXT_ACTIONS = {
-  Pending: [{ status: "Confirmed", label: "Confirm", icon: CheckCircle2, className: "btn-success text-white" }],
+  // Pending bookings confirm automatically when the patient pays, so there
+  // is deliberately no manual Confirm button for unpaid appointments.
+  Pending: [],
   Confirmed: [{ status: "In-Progress", label: "Start consultation", icon: PlayCircle, className: "btn-info text-white" }],
   "In-Progress": [{ status: "Completed", label: "Complete", icon: CheckCircle2, className: "btn-primary" }],
   Completed: [],
@@ -338,7 +340,10 @@ function QueueTab({ queue, reload }) {
             </p>
           )}
 
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            {appointment.status === "Pending" && appointment.paymentStatus !== "Paid" && (
+              <span className="badge badge-warning font-bold">Awaiting patient payment — confirms automatically</span>
+            )}
             {(NEXT_ACTIONS[appointment.status] || []).map((action) => (
               <button
                 key={action.status}

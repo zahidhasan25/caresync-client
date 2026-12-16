@@ -16,6 +16,15 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" data-theme="caresync-light" suppressHydrationWarning>
+      <head>
+        {/* Apply the saved theme before first paint (no light flash). */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var t=localStorage.getItem('caresync-theme');if(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)t='caresync-dark';if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}",
+          }}
+        />
+      </head>
       <body className="flex min-h-screen flex-col bg-base-100 text-base-content antialiased">
         <AuthProvider>
           <Navbar />

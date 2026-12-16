@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   BadgeCheck,
   CalendarCheck,
@@ -27,11 +27,27 @@ export function Logo({ light = false }) {
   );
 }
 
+// Image with graceful fallback: if an external photo URL is broken or the
+// host is down, show initials instead of a broken-image icon.
+export function SafeImage({ src, alt, className, fallbackText }) {
+  const [broken, setBroken] = useState(false);
+  if (!src || broken) {
+    return (
+      <span className={`${className} grid place-items-center bg-teal-500/10 font-extrabold text-teal-700`}>
+        {fallbackText || initials(alt)}
+      </span>
+    );
+  }
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} alt={alt || ""} className={className} onError={() => setBroken(true)} loading="lazy" />
+  );
+}
+
 export function Avatar({ user, size = "h-10 w-10 text-sm" }) {
   if (user?.image) {
-    // eslint-disable-next-line @next/next/no-img-element
     return (
-      <img
+      <SafeImage
         src={user.image}
         alt={user.name || "User"}
         className={`${size} rounded-full object-cover ring-2 ring-teal-500/40`}
@@ -136,8 +152,7 @@ export function DoctorCard({ doctor }) {
     <article className="card-hover flex h-full flex-col rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm">
       <div className="flex items-start gap-4">
         {doctor.image ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <SafeImage
             src={doctor.image}
             alt={doctor.name}
             className="h-16 w-16 shrink-0 rounded-2xl object-cover"
