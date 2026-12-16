@@ -1,6 +1,33 @@
 import Link from "next/link";
-import { Facebook, Instagram, Linkedin, Mail, MapPin, Phone, ShieldAlert } from "lucide-react";
+import { Mail, MapPin, Phone, ShieldAlert } from "lucide-react";
 import { Logo } from "@/components/ui";
+
+
+function FacebookLogo({ className = "h-4 w-4" }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047v-2.66c0-3.025 1.792-4.697 4.533-4.697 1.313 0 2.686.236 2.686.236v2.971H15.83c-1.491 0-1.956.93-1.956 1.886v2.264h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z" />
+    </svg>
+  );
+}
+
+function InstagramLogo({ className = "h-4 w-4" }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+    </svg>
+  );
+}
+
+function LinkedinLogo({ className = "h-4 w-4" }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.124 2.062 2.062 0 0 1 0 4.124zM7.119 20.452H3.554V9h3.565v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+    </svg>
+  );
+}
 
 function XLogo({ className = "h-4 w-4" }) {
   return (
@@ -22,10 +49,10 @@ export default function Footer() {
           </p>
           <div className="mt-5 flex gap-2">
             {[
-              { label: "Facebook", icon: <Facebook className="h-4 w-4" /> },
+              { label: "Facebook", icon: <FacebookLogo /> },
               { label: "X (Twitter)", icon: <XLogo /> },
-              { label: "Instagram", icon: <Instagram className="h-4 w-4" /> },
-              { label: "LinkedIn", icon: <Linkedin className="h-4 w-4" /> },
+              { label: "Instagram", icon: <InstagramLogo /> },
+              { label: "LinkedIn", icon: <LinkedinLogo /> },
             ].map((social) => (
               <a
                 key={social.label}
