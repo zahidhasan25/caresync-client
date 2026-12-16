@@ -3,7 +3,7 @@
 import { Suspense, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
-import { dashboardPath } from "@/lib/api";
+import { dashboardPath, saveToken } from "@/lib/api";
 import { useAuth } from "@/components/AuthProvider";
 
 // Landing page after Google OAuth: the server has set the auth cookie and
@@ -14,6 +14,10 @@ function CallbackContent() {
 
   useEffect(() => {
     (async () => {
+      // Google login returns the JWT in the URL fragment as a fallback for
+      // browsers that block the cross-site auth cookie.
+      const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+      if (hash.get("token")) saveToken(hash.get("token"));
       const user = await refreshUser();
       if (user) {
         toast.success(`Welcome, ${user.name}! Google login successful.`);

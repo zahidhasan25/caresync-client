@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, saveToken, clearToken } from "@/lib/api";
 
 const AuthContext = createContext(null);
 
@@ -51,6 +51,7 @@ export default function AuthProvider({ children }) {
 
   const login = async (email, password) => {
     const res = await apiFetch("/api/auth/login", { body: { email, password } });
+    saveToken(res.token);
     setUser(res.user);
     loadWishlist(res.user);
     return res.user;
@@ -58,6 +59,7 @@ export default function AuthProvider({ children }) {
 
   const register = async (payload) => {
     const res = await apiFetch("/api/auth/register", { body: payload });
+    saveToken(res.token);
     setUser(res.user);
     loadWishlist(res.user);
     return res.user;
@@ -69,6 +71,7 @@ export default function AuthProvider({ children }) {
     } catch {
       // Even if the server call fails, clear local state.
     }
+    clearToken();
     setUser(null);
     setWishlistIds([]);
     toast.success("Logged out successfully. Take care!");
