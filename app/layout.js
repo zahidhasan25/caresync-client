@@ -21,7 +21,7 @@ export default function RootLayout({ children }) {
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{var t=localStorage.getItem('caresync-theme');if(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)t='caresync-dark';if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}",
+              "try{var t=localStorage.getItem('caresync-theme');if(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)t='caresync-dark';if(t==='caresync-dark'||t==='caresync-light')document.documentElement.setAttribute('data-theme',t);}catch(e){}",
           }}
         />
       </head>

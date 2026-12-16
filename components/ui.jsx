@@ -31,7 +31,10 @@ export function Logo({ light = false }) {
 // host is down, show initials instead of a broken-image icon.
 export function SafeImage({ src, alt, className, fallbackText }) {
   const [broken, setBroken] = useState(false);
-  if (!src || broken) {
+  useEffect(() => setBroken(false), [src]); // new src gets a fresh chance
+  const safeSrc =
+    typeof src === "string" && /^(https?:|data:image\/|blob:)/i.test(src) ? src : null;
+  if (!safeSrc || broken) {
     return (
       <span className={`${className} grid place-items-center bg-teal-500/10 font-extrabold text-teal-700`}>
         {fallbackText || initials(alt)}
@@ -40,7 +43,7 @@ export function SafeImage({ src, alt, className, fallbackText }) {
   }
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt={alt || ""} className={className} onError={() => setBroken(true)} loading="lazy" />
+    <img src={safeSrc} alt={alt || ""} className={className} onError={() => setBroken(true)} loading="lazy" />
   );
 }
 

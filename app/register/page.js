@@ -23,6 +23,7 @@ export default function RegisterPage() {
     clinic: "",
     location: "Dhaka",
     fee: "",
+    registrationNo: "",
   });
   const [submitting, setSubmitting] = useState(false);
 
@@ -60,6 +61,7 @@ export default function RegisterPage() {
         payload.clinic = form.clinic.trim() || undefined;
         payload.location = form.location;
         payload.fee = form.fee ? Number(form.fee) : undefined;
+        payload.registrationNo = form.registrationNo.trim() || undefined;
       }
       const created = await register(payload);
       toast.success(
@@ -232,6 +234,15 @@ export default function RegisterPage() {
                   />
                 </label>
               </div>
+              <label className="form-control">
+                <span className="label-text mb-1.5 font-bold">Medical registration / licence no.</span>
+                <input
+                  value={form.registrationNo}
+                  onChange={(e) => update("registrationNo", e.target.value)}
+                  placeholder="e.g. BMDC-12345"
+                  className="input input-bordered rounded-2xl"
+                />
+              </label>
               <p className="text-xs leading-relaxed text-base-content/60">
                 Doctor accounts are reviewed by the CareSync admin. Your profile
                 becomes public after approval and verification.

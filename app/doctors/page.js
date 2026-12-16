@@ -69,6 +69,9 @@ function DoctorsContent() {
   };
 
   const totalPages = result?.totalPages || 1;
+  const feeRangeInvalid =
+    filters.minFee !== "" && filters.maxFee !== "" &&
+    Number(filters.minFee) > Number(filters.maxFee);
 
   return (
     <div className="page-shell py-12 lg:py-16">

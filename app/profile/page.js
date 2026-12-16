@@ -22,6 +22,7 @@ function ProfileContent() {
     degree: "",
     fee: "",
     experienceYears: "",
+    registrationNo: "",
   });
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -52,6 +53,7 @@ function ProfileContent() {
               degree: mine.degree || "",
               fee: mine.fee ? String(mine.fee) : "",
               experienceYears: mine.experienceYears ? String(mine.experienceYears) : "",
+              registrationNo: mine.registrationNo || "",
               bio: f.bio || mine.bio || "",
               image: f.image || mine.image || "",
             }));
@@ -65,6 +67,14 @@ function ProfileContent() {
 
   const uploadImage = async (file) => {
     if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please choose an image file (JPG, PNG or WebP).");
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      toast.error("Image is too large. Please choose an image under 8 MB.");
+      return;
+    }
     if (!imgbbKey) {
       toast.error("ImgBB upload is not configured. Please paste an image URL instead.");
       return;
@@ -76,6 +86,7 @@ function ProfileContent() {
       const res = await fetch(`https://api.imgbb.com/1/upload?key=${imgbbKey}`, {
         method: "POST",
         body,
+        signal: AbortSignal.timeout(30000),
       });
       const data = await res.json().catch(() => ({}));
       const url = data?.data?.display_url || data?.data?.url;
@@ -107,6 +118,7 @@ function ProfileContent() {
         degree: form.degree.trim(),
         fee: form.fee ? Number(form.fee) : undefined,
         experienceYears: form.experienceYears ? Number(form.experienceYears) : undefined,
+        registrationNo: form.registrationNo.trim() || undefined,
       });
     }
     try {
@@ -224,6 +236,10 @@ function ProfileContent() {
                 <label className="form-control">
                   <span className="label-text mb-1.5 font-bold">Location (city)</span>
                   <input value={form.location} onChange={(e) => update("location", e.target.value)} className="input input-bordered rounded-2xl" />
+                </label>
+                <label className="form-control">
+                  <span className="label-text mb-1.5 font-bold">Medical registration / licence no.</span>
+                  <input value={form.registrationNo} onChange={(e) => update("registrationNo", e.target.value)} placeholder="e.g. BMDC-12345" className="input input-bordered rounded-2xl" />
                 </label>
                 <label className="form-control">
                   <span className="label-text mb-1.5 font-bold">Degree</span>

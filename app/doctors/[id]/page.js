@@ -167,6 +167,12 @@ export default function DoctorDetailsPage() {
                     <CalendarDays className="h-4 w-4 shrink-0 text-teal-600" />
                     {doctor.department} department
                   </p>
+                  {doctor.registrationNo && (
+                    <p className="flex items-center gap-2">
+                      <BadgeCheck className="h-4 w-4 shrink-0 text-teal-600" />
+                      Registration no. {doctor.registrationNo}
+                    </p>
+                  )}
                 </div>
               </div>
               {(!user || user.role === "patient") && (

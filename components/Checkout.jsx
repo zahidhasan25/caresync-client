@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { CreditCard, FlaskConical, LoaderCircle, ShieldCheck, X } from "lucide-react";
@@ -14,7 +14,10 @@ export function useCheckout() {
   const [demoPayment, setDemoPayment] = useState(null);
   const [paying, setPaying] = useState(false);
 
+  const busyRef = useRef(false);
   const startPayment = async (appointment) => {
+    if (busyRef.current) return;
+    busyRef.current = true;
     setPaying(true);
     try {
       const res = await apiFetch("/api/payments/init", {
@@ -33,12 +36,14 @@ export function useCheckout() {
     } catch (err) {
       toast.error(err.message);
     } finally {
+      busyRef.current = false;
       setPaying(false);
     }
   };
 
   const confirmDemo = async () => {
-    if (!demoPayment) return;
+    if (!demoPayment || busyRef.current) return;
+    busyRef.current = true;
     setPaying(true);
     try {
       const res = await apiFetch("/api/payments/demo/confirm", {
@@ -50,6 +55,7 @@ export function useCheckout() {
     } catch (err) {
       toast.error(err.message);
     } finally {
+      busyRef.current = false;
       setPaying(false);
     }
   };

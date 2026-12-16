@@ -26,7 +26,8 @@ function LoginContent() {
   const [submitting, setSubmitting] = useState(false);
   const rawNext = searchParams.get("next");
   // Only same-site paths: never redirect to an external URL from ?next=.
-  const next = rawNext && rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : null;
+  const next =
+    rawNext && /^\/(?![/\\])/.test(rawNext) && !/[\\\u0000-\u001f]/.test(rawNext) ? rawNext : null;
 
   useEffect(() => {
     const error = searchParams.get("error");

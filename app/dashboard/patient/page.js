@@ -18,7 +18,7 @@ import {
   Hospital,
 } from "lucide-react";
 import { apiFetch, formatDate, formatDateTime, formatTime, taka } from "@/lib/api";
-import { downloadInvoice } from "@/lib/invoice";
+import { downloadInvoice, downloadConsultationNotes } from "@/lib/invoice";
 import { useAuth } from "@/components/AuthProvider";
 import { useCheckout } from "@/components/Checkout";
 import DashboardShell from "@/components/DashboardShell";
@@ -28,7 +28,11 @@ function PatientContent() {
   const searchParams = useSearchParams();
   const { user, toggleWishlist } = useAuth();
   const { startPayment, paying, checkoutModal } = useCheckout();
-  const [tab, setTab] = useState(searchParams.get("tab") || "appointments");
+  const [tab, setTab] = useState(
+    ["appointments", "payments", "wishlist"].includes(searchParams.get("tab"))
+      ? searchParams.get("tab")
+      : "appointments"
+  );
   const [appointments, setAppointments] = useState(null);
   const [payments, setPayments] = useState(null);
   const [wishlist, setWishlist] = useState(null);
@@ -186,6 +190,22 @@ function PatientContent() {
                       className="btn btn-outline btn-error btn-sm rounded-xl"
                     >
                       <Trash2 className="h-4 w-4" /> Cancel appointment
+                    </button>
+                  )}
+                  {(appointment.prescription || appointment.notes) && (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          await downloadConsultationNotes({ appointment });
+                          toast.success("Consultation notes downloaded.");
+                        } catch {
+                          toast.error("Could not generate the PDF. Please try again.");
+                        }
+                      }}
+                      className="btn btn-outline btn-sm rounded-xl"
+                    >
+                      <FileText className="h-4 w-4" /> Download notes (PDF)
                     </button>
                   )}
                   {appointment.paymentStatus === "Paid" && (

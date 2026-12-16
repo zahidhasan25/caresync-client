@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { apiFetch, saveToken, clearToken } from "@/lib/api";
 
@@ -17,16 +17,21 @@ export default function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [wishlistIds, setWishlistIds] = useState([]);
 
+  const wishlistSeq = useRef(0);
   const loadWishlist = useCallback(async (currentUser) => {
+    const seq = ++wishlistSeq.current;
     if (!currentUser || currentUser.role !== "patient") {
       setWishlistIds([]);
       return;
     }
     try {
       const res = await apiFetch("/api/wishlist");
+      // Ignore a slow response if the account changed in the meantime
+      // (logout/login as a different role must not inherit wishlist ids).
+      if (seq !== wishlistSeq.current) return;
       setWishlistIds((res.data || []).map((item) => item.doctorId));
     } catch {
-      setWishlistIds([]);
+      if (seq === wishlistSeq.current) setWishlistIds([]);
     }
   }, []);
 
@@ -52,6 +57,17 @@ export default function AuthProvider({ children }) {
     refreshUser();
   }, [refreshUser]);
 
+  useEffect(() => {
+    const onUnauthorized = () => {
+      clearToken();
+      wishlistSeq.current += 1;
+      setUser(null);
+      setWishlistIds([]);
+    };
+    window.addEventListener("caresync:unauthorized", onUnauthorized);
+    return () => window.removeEventListener("caresync:unauthorized", onUnauthorized);
+  }, []);
+
   const login = async (email, password) => {
     const res = await apiFetch("/api/auth/login", { body: { email, password } });
     saveToken(res.token);
@@ -75,12 +91,23 @@ export default function AuthProvider({ children }) {
       // Even if the server call fails, clear local state.
     }
     clearToken();
+    wishlistSeq.current += 1;
     setUser(null);
     setWishlistIds([]);
     toast.success("Logged out successfully. Take care!");
   };
 
+  const wishlistBusy = useRef(new Set());
   const toggleWishlist = async (doctor) => {
+    if (wishlistBusy.current.has(doctor._id)) return false;
+    wishlistBusy.current.add(doctor._id);
+    try {
+      return await toggleWishlistInner(doctor);
+    } finally {
+      wishlistBusy.current.delete(doctor._id);
+    }
+  };
+  const toggleWishlistInner = async (doctor) => {
     if (!user) {
       toast.error("Please log in as a patient to save specialists.");
       return false;

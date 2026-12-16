@@ -44,6 +44,9 @@ function DoctorRow({ doctor, busy, onAction }) {
         <p className="text-xs text-base-content/55">
           {doctor.degree} · {doctor.experienceYears}+ years · Fee {taka(doctor.fee)} · {doctor.email}
         </p>
+        <p className="text-xs font-semibold text-base-content/65">
+          Medical registration / licence no.: {doctor.registrationNo || "Not provided — ask the doctor to add it in Profile Settings"}
+        </p>
       </div>
       <div className="flex flex-wrap gap-2">
         {doctor.status !== "approved" && (
@@ -102,6 +105,7 @@ function AdminContent() {
     ]);
     const [analyticsRes, doctorsRes, usersRes, transactionsRes, ticketsRes] = results;
     if (analyticsRes.status === "fulfilled") setAnalytics(analyticsRes.value.data);
+    else setAnalytics(undefined);
     if (doctorsRes.status === "fulfilled") setDoctors(doctorsRes.value.data || []);
     else setDoctors([]);
     if (usersRes.status === "fulfilled") setUsers(usersRes.value.data || []);
@@ -147,7 +151,13 @@ function AdminContent() {
       onTabChange={setTab}
     >
       {tab === "overview" && (
-        analytics === null ? (
+        analytics === undefined ? (
+          <EmptyState
+            icon={BarChart3}
+            title="Analytics could not be loaded"
+            message="Please check that the server is running, then reload this page."
+          />
+        ) : analytics === null ? (
           <div className="skeleton h-80 w-full rounded-3xl" />
         ) : (
           <div>

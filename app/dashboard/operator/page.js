@@ -21,13 +21,16 @@ import {
   X,
 } from "lucide-react";
 import { apiFetch, formatDate, formatTime, taka } from "@/lib/api";
+import { downloadConsultationNotes } from "@/lib/invoice";
 import { useAuth } from "@/components/AuthProvider";
 import DashboardShell from "@/components/DashboardShell";
 import { BarChart, EmptyState, RequireRole, StatCard, StatusBadge } from "@/components/ui";
 
 const todayPlus = (days) => {
-  const d = new Date();
-  d.setDate(d.getDate() + days);
+  // Asia/Dhaka date (toISOString is UTC and lags a day in BD mornings).
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" });
+  const d = new Date(`${today}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
 };
 
@@ -392,15 +395,41 @@ function QueueTab({ queue, reload }) {
               />
             </label>
           </div>
-          <button
-            type="button"
-            onClick={() => savePrescription(appointment)}
-            disabled={busyId === `rx-${appointment._id}`}
-            className="btn btn-outline btn-primary btn-sm mt-3 rounded-xl"
-          >
-            {busyId === `rx-${appointment._id}` ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />}
-            Save prescription & notes
-          </button>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => savePrescription(appointment)}
+              disabled={
+                busyId === `rx-${appointment._id}` ||
+                ["Pending", "Cancelled"].includes(appointment.status)
+              }
+              className="btn btn-outline btn-primary btn-sm rounded-xl"
+            >
+              {busyId === `rx-${appointment._id}` ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />}
+              Save prescription & notes
+            </button>
+            {(appointment.prescription || appointment.notes) && (
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await downloadConsultationNotes({ appointment });
+                    toast.success("Consultation notes downloaded.");
+                  } catch {
+                    toast.error("Could not generate the PDF. Please try again.");
+                  }
+                }}
+                className="btn btn-ghost btn-sm rounded-xl"
+              >
+                Download notes (PDF)
+              </button>
+            )}
+            {["Pending", "Cancelled"].includes(appointment.status) && (
+              <span className="self-center text-xs font-semibold text-base-content/55">
+                Prescription unlocks after payment confirms the appointment.
+              </span>
+            )}
+          </div>
         </article>
       ))}
     </div>
@@ -408,6 +437,15 @@ function QueueTab({ queue, reload }) {
 }
 
 function AnalyticsTab({ analytics }) {
+  if (analytics === undefined) {
+    return (
+      <EmptyState
+        icon={BarChart3}
+        title="Analytics could not be loaded"
+        message="Please check that the server is running, then reload this page."
+      />
+    );
+  }
   if (!analytics) {
     return <div className="skeleton h-80 w-full rounded-3xl" />;
   }
@@ -440,18 +478,25 @@ function AnalyticsTab({ analytics }) {
 function OperatorContent() {
   const searchParams = useSearchParams();
   const { user } = useAuth();
-  const [tab, setTab] = useState(searchParams.get("tab") || "slots");
+  const [tab, setTab] = useState(
+    ["slots", "queue", "analytics"].includes(searchParams.get("tab"))
+      ? searchParams.get("tab")
+      : "slots"
+  );
   const [slots, setSlots] = useState(null);
   const [queue, setQueue] = useState(null);
   const [analytics, setAnalytics] = useState(null);
+  const [doctorStatus, setDoctorStatus] = useState("");
 
   const loadAll = useCallback(async () => {
     const results = await Promise.allSettled([
       apiFetch("/api/slots/my"),
       apiFetch("/api/appointments/queue"),
       apiFetch("/api/analytics/operator"),
+      apiFetch("/api/users/me"),
     ]);
-    const [slotsRes, queueRes, analyticsRes] = results;
+    const [slotsRes, queueRes, analyticsRes, meRes] = results;
+    if (meRes.status === "fulfilled") setDoctorStatus(meRes.value.doctor?.status || "");
     if (slotsRes.status === "fulfilled") setSlots(slotsRes.value.data || []);
     else {
       setSlots([]);
@@ -460,6 +505,7 @@ function OperatorContent() {
     if (queueRes.status === "fulfilled") setQueue(queueRes.value.data || []);
     else setQueue([]);
     if (analyticsRes.status === "fulfilled") setAnalytics(analyticsRes.value.data);
+    else setAnalytics(undefined);
   }, []);
 
   useEffect(() => {
@@ -481,6 +527,18 @@ function OperatorContent() {
       activeTab={tab}
       onTabChange={setTab}
     >
+      {doctorStatus && doctorStatus !== "approved" && (
+        <div className="mb-6 rounded-3xl bg-amber-500/10 p-5 ring-1 ring-amber-500/25">
+          <p className="font-extrabold text-amber-700 dark:text-amber-300">
+            Your doctor profile is {doctorStatus} admin approval
+          </p>
+          <p className="mt-1 text-sm text-base-content/70">
+            Patients cannot see or book you yet, and slot creation unlocks
+            after approval. Keep your registration number and degree updated
+            in Profile Settings so the admin can verify you quickly.
+          </p>
+        </div>
+      )}
       {tab === "slots" && <SlotsTab slots={slots} reload={loadAll} />}
       {tab === "queue" && <QueueTab queue={queue} reload={loadAll} />}
       {tab === "analytics" && <AnalyticsTab analytics={analytics} />}
