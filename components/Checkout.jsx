@@ -6,7 +6,7 @@ import toast from "react-hot-toast";
 import { CreditCard, FlaskConical, LoaderCircle, ShieldCheck, X } from "lucide-react";
 import { apiFetch, formatDate, formatTime, taka } from "@/lib/api";
 
-// Starts payment for an appointment. If SSLCommerz is configured on the
+// Starts payment for an appointment. If Stripe/SSLCommerz is configured on the
 // server we redirect to its hosted page; otherwise the server returns a
 // demo payment and we show a clearly-labelled demo checkout modal.
 export function useCheckout() {
@@ -23,8 +23,15 @@ export function useCheckout() {
       const res = await apiFetch("/api/payments/init", {
         body: { appointmentId: appointment._id },
       });
+      if (res.alreadyPaid) {
+        // Stripe already collected this payment; the server verified it
+        // and confirmed the appointment. No second charge.
+        toast.success(res.message || "Payment already completed. Appointment confirmed.");
+        router.push(`/payment/success?tran_id=${res.transactionId}`);
+        return;
+      }
       if (res.paymentUrl) {
-        toast.success("Redirecting to secure SSLCommerz payment…");
+        toast.success(`Redirecting to secure ${res.gateway === "stripe" ? "Stripe" : "SSLCommerz"} payment…`);
         window.location.href = res.paymentUrl;
         return;
       }
@@ -77,9 +84,9 @@ export function useCheckout() {
           </button>
         </div>
         <p className="mt-2 rounded-2xl bg-amber-500/10 p-3 text-sm font-medium text-amber-700 dark:text-amber-300">
-          SSLCommerz sandbox keys are not configured yet, so this is a{" "}
+          Payment gateway keys are not configured yet, so this is a{" "}
           <strong>demo payment</strong> — no real money will be charged. In
-          production you would be redirected to the SSLCommerz payment page.
+          production you would be redirected to the Stripe / SSLCommerz payment page.
         </p>
         <dl className="mt-4 space-y-2 text-sm">
           <div className="flex justify-between gap-4">
@@ -119,7 +126,7 @@ export function useCheckout() {
         </button>
         <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-base-content/60">
           <ShieldCheck className="h-3.5 w-3.5 text-teal-600" />
-          Secure payment powered by SSLCommerz in production
+          Secure payment powered by Stripe / SSLCommerz in production
         </p>
       </div>
       <button

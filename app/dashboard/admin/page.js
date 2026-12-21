@@ -326,7 +326,7 @@ function AdminContent() {
                     <td className="font-mono text-xs font-bold">{payment.transactionId}</td>
                     <td className="font-mono text-xs">{String(payment.bookingRef || "").slice(0, 18)}</td>
                     <td>{formatDateTime(payment.paidAt || payment.createdAt)}</td>
-                    <td className="capitalize">{payment.gateway === "demo" ? "Demo" : "SSLCommerz"}</td>
+                    <td className="capitalize">{payment.gateway === "demo" ? "Demo" : payment.gateway === "stripe" ? "Stripe" : "SSLCommerz"}</td>
                     <td className="font-extrabold">{taka(payment.amount)}</td>
                     <td><StatusBadge status={payment.status} /></td>
                   </tr>

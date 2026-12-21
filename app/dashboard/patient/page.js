@@ -260,7 +260,7 @@ function PatientContent() {
                   <tr key={payment._id}>
                     <td className="font-mono text-xs font-bold">{payment.transactionId}</td>
                     <td>{formatDateTime(payment.paidAt || payment.createdAt)}</td>
-                    <td className="capitalize">{payment.gateway === "demo" ? "Demo" : "SSLCommerz"}</td>
+                    <td className="capitalize">{payment.gateway === "demo" ? "Demo" : payment.gateway === "stripe" ? "Stripe" : "SSLCommerz"}</td>
                     <td className="font-extrabold">{taka(payment.amount)}</td>
                     <td><StatusBadge status={payment.status} /></td>
                     <td className="text-right">
