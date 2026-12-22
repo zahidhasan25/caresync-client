@@ -7,9 +7,9 @@ book in-person or online video consultations with instant payment
 verification. Doctors (operators) manage schedules, patient queues and
 earnings, while admins verify doctors and monitor platform analytics.
 
-- **Live site:** _to be added after deployment_ (planned: https://caresync-health.vercel.app)
-- **Server repository:** _to be added_
-- **Server API:** _to be added after deployment_
+- **Live site:** https://caresync-client-phi.vercel.app
+- **Server repository:** https://github.com/zahidhasan25/caresync-server
+- **Server API:** https://caresync-server-4mdt.vercel.app
 
 ## Test Credentials
 
@@ -34,7 +34,7 @@ earnings, while admins verify doctors and monitor platform analytics.
   block cross-site/third-party cookies) that persists on private-route reload
 - **AI Health Assistant:** chat triage that recommends a department and
   suggests bookable specialists, with a safety disclaimer
-- **Payments:** SSLCommerz sandbox checkout (clearly-labelled demo checkout
+- **Payments:** Stripe Checkout test-mode / SSLCommerz sandbox checkout (clearly-labelled demo checkout
   until sandbox keys are configured), success/fail/cancel pages, payment
   history and downloadable PDF consultation invoices
 - **Patient dashboard:** appointments with status badges, cancel pending,

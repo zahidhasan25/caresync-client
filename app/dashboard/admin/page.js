@@ -306,7 +306,7 @@ function AdminContent() {
         transactions === null ? (
           <div className="skeleton h-64 w-full rounded-3xl" />
         ) : transactions.length === 0 ? (
-          <EmptyState icon={ReceiptText} title="No transactions yet" message="SSLCommerz and demo payments will be audited here with transaction IDs and status." />
+          <EmptyState icon={ReceiptText} title="No transactions yet" message="Stripe and demo payments will be audited here with transaction IDs and status." />
         ) : (
           <div className="overflow-x-auto rounded-3xl border border-base-300 bg-base-100 shadow-sm">
             <table className="table">

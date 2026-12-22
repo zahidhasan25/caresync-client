@@ -305,7 +305,7 @@ const STEPS = [
   {
     icon: CreditCard,
     title: "Pay instantly",
-    text: "Confirm with secure SSLCommerz payment and get a digital receipt.",
+    text: "Confirm with secure Stripe payment and get a digital receipt.",
   },
   {
     icon: Video,

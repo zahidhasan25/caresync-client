@@ -64,7 +64,7 @@ export default function AboutPage() {
           <h2 className="mt-4 text-xl font-extrabold">Our mission</h2>
           <p className="mt-2 leading-relaxed text-base-content/70">
             Connect patients, specialists and clinics in one trusted platform:
-            structured schedules, secure SSLCommerz payments, organised patient
+            structured schedules, secure Stripe payments, organised patient
             history and intelligent AI triage that sends you to the right
             department the first time.
           </p>

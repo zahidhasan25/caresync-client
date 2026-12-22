@@ -28,7 +28,7 @@ const STEPS = [
   {
     icon: CreditCard,
     title: "3. Pay securely online",
-    text: "Confirm your appointment through SSLCommerz, Bangladesh's trusted payment gateway — cards and mobile banking supported. Your transaction, booking reference and payment status are saved instantly and a receipt appears in your dashboard.",
+    text: "Confirm your appointment through secure Stripe Checkout — cards supported. Your transaction, booking reference and payment status are saved instantly and a receipt appears in your dashboard.",
   },
   {
     icon: Video,
